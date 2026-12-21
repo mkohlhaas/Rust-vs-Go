@@ -102,6 +102,8 @@ In Go, you almost always write explicit `for` loops. In Rust, chaining iterator 
 
 Full multiline examples:
 
+**Go**
+
 ```Go
 // Transform (Map)
 res := make([]int, len(xs))
@@ -123,6 +125,8 @@ for _, x := range xs {
     sum += x
 }
 ```
+
+**Rust**
 
 ```Rust
 // Transform (Map)
@@ -157,6 +161,8 @@ Go lacks sum types (tagged unions), so developers usually simulate them with `io
 
 Full multiline examples:
 
+**Go**
+
 ```Go
 // Basic Enum
 type Status int
@@ -178,6 +184,8 @@ if err != nil {
     return err
 }
 ```
+
+**Rust**
 
 ```Rust
 // Basic Enum
