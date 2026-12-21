@@ -503,8 +503,9 @@ Writing `impl fmt::Display` and `impl From<...>` in pure Rust takes boilerplate.
 
 **1. Checking specific errors (`errors.Is` vs. `match`)**
 
+**Go**
+
 ```Go
-// Go
 data, err := os.ReadFile("config.json")
 if errors.Is(err, os.ErrNotExist) {
     data = []byte("{}")
@@ -513,8 +514,9 @@ if errors.Is(err, os.ErrNotExist) {
 }
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 let data = match std::fs::read_to_string("config.json") {
     Ok(content) => content,
     Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::from("{}"),
@@ -524,8 +526,9 @@ let data = match std::fs::read_to_string("config.json") {
 
 **2. Extracting data from custom errors (`errors.As` vs. enum destructuring)**
 
+**Go**
+
 ```Go
-// Go
 type HttpError struct {
 	Status int
 	Msg    string
@@ -538,8 +541,9 @@ if errors.As(err, &httpErr) && httpErr.Status == 404 {
 }
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 enum ApiError {
 	Http { status: u16, msg: String },
 	Network,
@@ -554,8 +558,9 @@ match err {
 
 **3. Adding context while bubbling up (`fmt.Errorf` vs. `anyhow`)**
 
+**Go**
+
 ```Go
-// Go
 func initApp() error {
 	if err := loadConfig(); err != nil {
 		return fmt.Errorf("init app: %w", err)
@@ -564,8 +569,9 @@ func initApp() error {
 }
 ```
 
+**Rust**
+
 ```Rust
-// Rust (with anyhow)
 use anyhow::{Context, Result};
 
 fn init_app() -> Result<()> {
@@ -576,13 +582,15 @@ fn init_app() -> Result<()> {
 
 **4. Ignoring an error intentionally (`_` vs. `let _ =` / `.ok()`)**
 
+**Go**
+
 ```Go
-// Go
 _ = os.Remove("temp.txt")
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 let _ = std::fs::remove_file("temp.txt");
 // Or, convert Result<T, E> into Option<T> and ignore the error:
 let maybe_text = std::fs::read_to_string("temp.txt").ok();
@@ -590,8 +598,9 @@ let maybe_text = std::fs::read_to_string("temp.txt").ok();
 
 **5. Running cleanup on failure (`defer` vs. `Drop`)**
 
+**Go**
+
 ```Go
-// Go
 tx, err := db.Begin()
 if err != nil {
     return err
@@ -604,8 +613,9 @@ if _, err := tx.Exec("INSERT ..."); err != nil {
 return tx.Commit()
 ```
 
+**Rust**
+
 ```Rust
-// Rust (sqlx implements Drop on transactions)
 let mut tx = db.begin().await?;
 sqlx::query("INSERT ...").execute(&mut *tx).await?;
 tx.commit().await?;
@@ -782,8 +792,9 @@ In Go, `*T` handles almost every memory pattern because a GC tracks references a
 
 **Pattern A: Recursive data structures (linked lists / trees)**
 
+**Go**
+
 ```Go
-// Go
 type Node struct {
 	Val  int
 	Next *Node
@@ -791,8 +802,9 @@ type Node struct {
 head := &Node{Val: 1, Next: &Node{Val: 2, Next: nil}}
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 struct Node {
     val: i32,
     next: Option<Box<Node>>,
@@ -806,8 +818,9 @@ let head = Node {
 
 **Pattern B: Shared read-only config across tasks**
 
+**Go**
+
 ```Go
-// Go
 type Config struct { ApiKey string }
 
 func startWorkers(cfg *Config) {
@@ -819,8 +832,9 @@ func startWorkers(cfg *Config) {
 }
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 use std::sync::Arc;
 use std::thread;
 
@@ -840,8 +854,9 @@ fn start_workers(cfg: Arc<Config>) {
 
 In Go, `sync.Mutex` sits _next to_ the data it protects (relying on discipline). In Rust, the data lives _inside_ the `Mutex`—the compiler prevents touching `T` unless you lock first.
 
+**Go**
+
 ```Go
-// Go
 type Counter struct {
 	mu    sync.Mutex
 	value int
@@ -854,8 +869,9 @@ func (c *Counter) Inc() {
 }
 ```
 
+**Rust**
+
 ```Rust
-// Rust
 use std::sync::{Arc, Mutex};
 
 struct Counter {
