@@ -41,6 +41,14 @@ Browse the table of contents at the top of `rust-go-conversion.md`, or jump stra
 - **Memory:** Go has one pointer (`*T`) and a GC. Rust splits it into `&T`, `Box<T>`, `Rc<T>`, `Arc<T>`, `RefCell<T>`, `Mutex<T>`, etc.
 - **Concurrency:** Go has goroutines and channels built in. Rust uses OS threads (`std`) and external runtimes like Tokio for async.
 
-## File
+## Files
 
-- [`rust-go-conversion.md`](rust-go-conversion.md) — the full reference guide
+| File | Contents |
+|---|---|
+| [`rust-go-conversion.md`](rust-go-conversion.md) | Full reference guide: syntax, errors, types, memory, concurrency, JSON/HTTP, project layout, quick-reference cheat sheet |
+| [`database-sql.md`](database-sql.md) | Database access: `database/sql`/`sqlc` vs `sqlx`/`diesel`, code generation |
+| [`cli-argument-parsing.md`](cli-argument-parsing.md) | CLI parsing: `flag`/`cobra` vs `clap` (derive + builder) |
+| [`build-tags.md`](build-tags.md) | Conditional compilation: `//go:build` vs `#[cfg(...)]`, Cargo features |
+| [`cross-compilation.md`](cross-compilation.md) | Cross-compilation: `GOOS`/`GOARCH` vs `rustup target` / `--target`, linkers |
+| [`ffi-cgo.md`](ffi-cgo.md) | C interoperability: CGo vs `extern "C"` + `libc`, exporting to C |
+| [`testing-depth.md`](testing-depth.md) | Benchmarks and property-based testing: `testing.B`/`quick` vs `criterion`/`proptest`/`quickcheck` |
