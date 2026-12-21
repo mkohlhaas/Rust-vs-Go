@@ -94,11 +94,52 @@ In Go, you almost always write explicit `for` loops. In Rust, chaining iterator 
 
 | Pattern | Go | Rust |
 |---|---|---|
-| Transform (Map) | <code>res := make([]int, len(xs))<br>for i, x := range xs { res[i] = x * 2 }</code> | `xs.iter().map(\|x\| x * 2).collect::<Vec<_>>()` |
-| Filter | <code>var res []int<br>for _, x := range xs { if x > 5 { res = append(res, x) } }</code> | `xs.iter().filter(\|&x\| x > 5).collect::<Vec<_>>()` |
+| Transform (Map) | `res := make([]int, len(xs)); for i, x := range xs { res[i] = x * 2 }` | `xs.iter().map(\|x\| x * 2).collect::<Vec<_>>()` |
+| Filter | `var res []int; for _, x := range xs { if x > 5 { res = append(res, x) } }` | `xs.iter().filter(\|&x\| x > 5).collect::<Vec<_>>()` |
 | Find First | `for _, x := range xs { if x == 5 { return &x } }` | `let found: Option<&i32> = xs.iter().find(\|&&x\| x == 5);` |
-| Any / All | `for _, x := range xs { if x < 0 { return true } }` | <code>let has_neg = xs.iter().any(\|&x\| x < 0);<br>let all_pos = xs.iter().all(\|&x\| x > 0);</code> |
-| Fold / Reduce | <code>sum := 0<br>for _, x := range xs { sum += x }</code> | `let sum: i32 = xs.iter().sum();` (or `.fold(0, \|acc, x\| acc + x)`) |
+| Any / All | `for _, x := range xs { if x < 0 { return true } }` | `let has_neg = xs.iter().any(\|&x\| x < 0); let all_pos = xs.iter().all(\|&x\| x > 0);` |
+| Fold / Reduce | `sum := 0; for _, x := range xs { sum += x }` | `let sum: i32 = xs.iter().sum();` (or `.fold(0, \|acc, x\| acc + x)`) |
+
+Full multiline examples:
+
+```Go
+// Transform (Map)
+res := make([]int, len(xs))
+for i, x := range xs {
+    res[i] = x * 2
+}
+
+// Filter
+var res []int
+for _, x := range xs {
+    if x > 5 {
+        res = append(res, x)
+    }
+}
+
+// Fold / Reduce
+sum := 0
+for _, x := range xs {
+    sum += x
+}
+```
+
+```Rust
+// Transform (Map)
+let res: Vec<_> = xs.iter().map(|x| x * 2).collect();
+
+// Filter
+let res: Vec<_> = xs.iter().filter(|&x| x > 5).collect();
+
+// Any / All
+let has_neg = xs.iter().any(|&x| x < 0);
+let all_pos = xs.iter().all(|&x| x > 0);
+
+// Fold / Reduce
+let sum: i32 = xs.iter().sum();
+// or
+let sum: i32 = xs.iter().fold(0, |acc, x| acc + x);
+```
 
 ### Enums, Pattern Matching & Unwrapping
 
@@ -106,13 +147,51 @@ Go lacks sum types (tagged unions), so developers usually simulate them with `io
 
 | Pattern | Go | Rust |
 |---|---|---|
-| Basic Enum | <code>type Status int<br>const ( Ok Status = iota; Err )</code> | `enum Status { Ok, Err }` |
+| Basic Enum | `type Status int; const ( Ok Status = iota; Err )` | `enum Status { Ok, Err }` |
 | Enum with Data | Requires interface + structs + type switch | `enum Event { Click { x: i32, y: i32 }, Key(char) }` |
 | Type Switch / Match | `switch v := x.(type) { case int: ... default: ... }` | `match event { Event::Click { x, y } => ..., Event::Key(c) => ..., }` |
 | Single-Case Match | `if v, ok := x.(int); ok { ... }` | `if let Event::Key(c) = event { ... }` |
-| Default on Nil/None | <code>val := defaultVal<br>if ptr != nil { val = *ptr }</code> | `let val = opt.unwrap_or(default_val);` |
-| Early Return on Error | <code>val, err := doWork()<br>if err != nil { return err }</code> | `let val = do_work()?;` |
+| Default on Nil/None | `val := defaultVal; if ptr != nil { val = *ptr }` | `let val = opt.unwrap_or(default_val);` |
+| Early Return on Error | `val, err := doWork(); if err != nil { return err }` | `let val = do_work()?;` |
 | Panic on Error | `if err != nil { panic(err) }` | `let val = do_work().unwrap();` (or `.expect("msg")`) |
+
+Full multiline examples:
+
+```Go
+// Basic Enum
+type Status int
+
+const (
+    Ok Status = iota
+    Err
+)
+
+// Default on Nil/None
+val := defaultVal
+if ptr != nil {
+    val = *ptr
+}
+
+// Early Return on Error
+val, err := doWork()
+if err != nil {
+    return err
+}
+```
+
+```Rust
+// Basic Enum
+enum Status {
+    Ok,
+    Err,
+}
+
+// Default on Nil/None
+let val = opt.unwrap_or(default_val);
+
+// Early Return on Error
+let val = do_work()?;
+```
 
 ### Closures & Generics
 
