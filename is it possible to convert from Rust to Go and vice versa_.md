@@ -60,7 +60,7 @@ Here is how the exact same logic looks when translated idiomatically between the
 
 **Rust**
 
-```
+```Rust
 struct User {
     name: String,
 }
@@ -76,7 +76,7 @@ fn find_user(id: u32) -> Result<User, String> {
 
 **Go**
 
-```
+```Go
 package main
 
 import "errors"
@@ -122,7 +122,7 @@ Step 1: The Go Code
 
 Take a look at this straightforward Go function. It takes a slice of strings, counts how many times each word appears, and returns an error if the input is empty.
 
-```
+```Go
 package main
 
 import (
@@ -404,7 +404,7 @@ Here is how a classic Rust `enum` with `match` translates into the idiomatic Go 
 
 **Rust**
 
-```
+```Rust
 enum Shape {
     Circle(f64),
     Rect { w: f64, h: f64 },
@@ -420,7 +420,7 @@ fn area(s: Shape) -> f64 {
 
 **Go**
 
-```
+```Go
 package main
 
 import "math"
@@ -501,7 +501,7 @@ Look at how a multi-step function—reading a file, parsing an integer, and vali
 
 Go (Explicit `if err != nil` + `%w` wrapping)
 
-```
+```Go
 package main
 
 import (
@@ -537,7 +537,7 @@ Rust (Typed `enum` + `?` operator)
 
 In idiomatic Rust, libraries define a custom error `enum` so callers can `match` on every possible failure mode at compile time:
 
-```
+```Rust
 use std::fmt;
 use std::fs;
 use std::num::ParseIntError;
@@ -616,7 +616,7 @@ When a caller needs to react differently depending on _what_ went wrong (e.g., r
 
 **Go**
 
-```
+```Go
 data, err := os.ReadFile("config.json")
 if errors.Is(err, os.ErrNotExist) {
     // Handle missing file specifically
@@ -628,7 +628,7 @@ if errors.Is(err, os.ErrNotExist) {
 
 **Rust**
 
-```
+```Rust
 let data = match std::fs::read_to_string("config.json") {
     Ok(content) => content,
     Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::from("{}"),
@@ -644,7 +644,7 @@ When an error carries extra context, like an HTTP status code or a line number.
 
 **Go**
 
-```
+```Go
 type HttpError struct {
     Status int
     Msg    string
@@ -660,7 +660,7 @@ if errors.As(err, &httpErr) && httpErr.Status == 404 {
 
 **Rust**
 
-```
+```Rust
 enum ApiError {
     Http { status: u16, msg: String },
     Network,
@@ -682,7 +682,7 @@ In real applications, you want a clean error trail (e.g., `"start server: load c
 
 **Go**
 
-```
+```Go
 func initApp() error {
     if err := loadConfig(); err != nil {
         return fmt.Errorf("init app: %w", err)
@@ -693,7 +693,7 @@ func initApp() error {
 
 **Rust (using the `anyhow` crate)**
 
-```
+```Rust
 use anyhow::{Context, Result};
 
 fn init_app() -> Result<()> {
@@ -710,13 +710,13 @@ Sometimes an operation failing doesn't matter (like deleting a temp file that mi
 
 **Go**
 
-```
+```Go
 _ = os.Remove("temp.txt")
 ```
 
 **Rust**
 
-```
+```Rust
 let _ = std::fs::remove_file("temp.txt");
 // Or, if you want to convert a Result<T, E> into an Option<T> and ignore the error:
 let maybe_text = std::fs::read_to_string("temp.txt").ok();
@@ -730,7 +730,7 @@ Ensuring resources or state rollbacks happen if a function exits early due to an
 
 **Go**
 
-```
+```Go
 tx, err := db.Begin()
 if err != nil {
     return err
@@ -745,7 +745,7 @@ return tx.Commit()
 
 **Rust**
 
-```
+```Rust
 // Rust's database crates (like sqlx) implement `Drop` on transactions:
 let mut tx = db.begin().await?;
 
@@ -777,7 +777,7 @@ In Go, any struct that happens to have the right methods satisfies an interface 
 
 Go (Implicit / Duck Typing)
 
-```
+```Go
 type Notifier interface {
     Send(msg string) error
 }
@@ -793,7 +793,7 @@ func (e Email) Send(msg string) error {
 
 Rust (Explicit `impl Trait for Type`)
 
-```
+```Rust
 trait Notifier {
     fn send(&self, msg: &str) -> Result<(), String>;
 }
@@ -819,7 +819,7 @@ When accepting an interface/trait in a function, Go defaults to dynamic dispatch
 
 Go (Dynamic Dispatch by Default)
 
-```
+```Go
 // Accepts any Notifier at runtime; can hold mixed types in a slice
 func AlertAll(targets []Notifier, msg string) {
     for _, t := range targets {
@@ -830,7 +830,7 @@ func AlertAll(targets []Notifier, msg string) {
 
 Rust (Static Dispatch vs. Dynamic Dispatch)
 
-```
+```Rust
 // 1. Static Dispatch (Default & Fastest): Compiler generates a specialized copy per type
 fn alert_one(target: &impl Notifier, msg: &str) {
     let _ = target.send(msg);
@@ -852,7 +852,7 @@ Both languages support generics, though Rust's trait system allows much richer c
 
 Go (Type Parameters `[T Constraint]`)
 
-```
+```Go
 type Number interface {
     ~int | ~int64 | ~float64
 }
@@ -868,7 +868,7 @@ func Sum[T Number](items []T) T {
 
 Rust (Trait Bounds )
 
-```
+```Rust
 use std::ops::Add;
 
 // T must support `+` (Add) and have a zero/default value (Default)
@@ -888,7 +888,7 @@ Here is how a generic repository looks when building real backend services in bo
 
 Go
 
-```
+```Go
 type Repository[T any] struct {
     items map[string]T
 }
@@ -909,7 +909,7 @@ func (r *Repository[T]) Find(id string) (T, bool) {
 
 Rust
 
-```
+```Rust
 use std::collections::HashMap;
 
 struct Repository<T> {
@@ -980,7 +980,7 @@ In Go, a struct can point to itself with `*Node`. In Rust, a struct containing i
 
 **Go**
 
-```
+```Go
 type Node struct {
     Val  int
     Next *Node // Nil-able heap pointer
@@ -991,7 +991,7 @@ head := &Node{Val: 1, Next: &Node{Val: 2, Next: nil}}
 
 **Rust**
 
-```
+```Rust
 struct Node {
     val: i32,
     next: Option<Box<Node>>, // Option handles "nil", Box puts it on the heap
@@ -1011,7 +1011,7 @@ When multiple background workers need read-only access to a configuration object
 
 **Go**
 
-```
+```Go
 type Config struct {
     ApiKey string
 }
@@ -1028,7 +1028,7 @@ func startWorkers(cfg *Config) {
 
 **Rust**
 
-```
+```Rust
 use std::sync::Arc;
 use std::thread;
 
@@ -1054,7 +1054,7 @@ In Go, a `sync.Mutex` sits _next to_ the data it protects (relying on developer 
 
 **Go**
 
-```
+```Go
 type Counter struct {
     mu    sync.Mutex
     value int // Nothing stops you from accidentally accessing `value` without locking!
@@ -1069,7 +1069,7 @@ func (c *Counter) Inc() {
 
 **Rust**
 
-```
+```Rust
 use std::sync::{Arc, Mutex};
 
 struct Counter {
@@ -1143,7 +1143,7 @@ In Go, struct tags are plain strings parsed at runtime via reflection. In Rust, 
 
 Go (`encoding/json`)
 
-```
+```Go
 package main
 
 import (
@@ -1174,7 +1174,7 @@ func main() {
 
 Rust (`serde` + `serde_json`)
 
-```
+```Rust
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1214,7 +1214,7 @@ In Go, `net/http` requires manually encoding the payload into a `bytes.Buffer`, 
 
 Go (`net/http`)
 
-```
+```Go
 package main
 
 import (
@@ -1267,7 +1267,7 @@ func login(url string, payload LoginReq) (LoginResp, error) {
 
 Rust (`reqwest` + `tokio`)
 
-```
+```Rust
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
@@ -1353,7 +1353,7 @@ In Rust, standard/Tokio `mpsc` channels only allow **one receiver** (`rx`). To s
 
 Go (Goroutines + Channels + `WaitGroup`)
 
-```
+```Go
 package main
 
 import (
@@ -1402,7 +1402,7 @@ func main() {
 
 Rust (`tokio` Tasks + `mpsc` Channels + `JoinSet`)
 
-```
+```Rust
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, Mutex};
@@ -1511,7 +1511,7 @@ Notice how in Go you manually parse inputs and write to `http.ResponseWriter` in
 
 Go (`net/http` with Go 1.22+ Routing)
 
-```
+```Go
 package main
 
 import (
@@ -1575,7 +1575,7 @@ func main() {
 
 Rust (`axum` + `tokio` + `serde`)
 
-```
+```Rust
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -1751,7 +1751,7 @@ Go places all tests in separate `*_test.go` files and relies on `t.Errorf` / `t.
 
 Go (`internal/auth/auth_test.go`)
 
-```
+```Go
 package auth
 
 import "testing"
@@ -1769,7 +1769,7 @@ func TestLogin(t *testing.T) {
 
 Rust (`src/auth/mod.rs` — Unit Tests)
 
-```
+```Rust
 // ... production code above ...
 
 // Compiled ONLY when running `cargo test` (zero bloat in release binaries!)
